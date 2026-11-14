@@ -1385,20 +1385,17 @@
         <div class="state-icon">🔒</div>
         <h1>Acesse seu cadastro</h1>
         <p id="textoErroAcesso">
-          Seu acesso é inválido ou expirou. Entre em contato com a equipe
-          Clubbar.
+          Informe o CPF ou CNPJ cadastrado para receber um código no seu e-mail.
         </p>
         <form id="formNovoAcesso" style="margin-top:18px;display:grid;gap:10px">
-          <input id="emailNovoAcesso" type="email" required placeholder="E-mail usado no cadastro" style="min-height:48px;padding:12px;border:1px solid #ddd;border-radius:10px" />
-          <input id="telefoneNovoAcesso" type="tel" required placeholder="Telefone com DDD" style="min-height:48px;padding:12px;border:1px solid #ddd;border-radius:10px" />
-          <button class="btn-primary" id="btnNovoAcesso" type="submit">Confirmar</button>
-          <button class="forgot-button" id="btnEsqueciDados" type="button">Esqueci meus dados</button>
-        </form>
-        <form class="recovery-form hidden" id="formRecuperarDados">
-          <p>Informe seu e-mail para receber seu número de telefone de acesso.</p>
-          <input id="emailRecuperarDados" type="email" required placeholder="E-mail usado no cadastro" style="min-height:48px;padding:12px;border:1px solid #ddd;border-radius:10px" />
-          <button class="btn-primary" id="btnEnviarRecuperacao" type="submit">Enviar meu número de telefone</button>
-          <p class="recovery-help">Para acessar sua página de atendimento, informe o e-mail usado no cadastro e o telefone com DDD. Se não lembrar, basta digitar seu e-mail de cadastro. Se nem o e-mail você se lembrar, faça um novo cadastro. Obs.: não aceitamos duas pessoas com o mesmo e-mail. <span role="img" aria-label="Tudo bem, é fácil">😎👍</span></p>
+          <input id="documentoNovoAcesso" required placeholder="CPF ou CNPJ" aria-label="CPF ou CNPJ" autocomplete="off" maxlength="25" style="min-height:48px;padding:12px;border:1px solid #ddd;border-radius:10px" />
+          <p id="ajudaEmail" class="hidden">Este documento está em mais de uma conta. Informe o e-mail cadastrado na conta que deseja acessar.</p>
+          <input id="emailContaAcesso" class="hidden" type="email" placeholder="E-mail da conta" aria-label="E-mail da conta" autocomplete="email" maxlength="160" style="min-height:48px;padding:12px;border:1px solid #ddd;border-radius:10px" />
+          <p id="ajudaCodigo" class="hidden">Se os dados corresponderem a uma conta, enviaremos um código ao e-mail cadastrado. Verifique também a caixa de spam.</p>
+          <input id="codigoNovoAcesso" class="hidden" placeholder="Código de 8 dígitos" aria-label="Código de acesso" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" style="min-height:48px;padding:12px;border:1px solid #ddd;border-radius:10px" />
+          <button class="btn-primary" id="btnNovoAcesso" type="submit">Receber código</button>
+          <button class="forgot-button hidden" id="btnTrocarDocumento" type="button">Usar outro documento</button>
+          <p class="recovery-help">Sem acesso ao e-mail cadastrado? <a href="https://wa.me/5535999811045?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20para%20acessar%20o%20portal%20Clubbar." target="_blank" rel="noopener noreferrer">Entre em contato com o suporte Clubbar pelo WhatsApp</a>.</p>
         </form>
       </div>
     </section>
@@ -1515,22 +1512,20 @@
                 <option value="">Selecione</option>
                 <option value="BAR">Bar</option>
                 <option value="CASA_NOTURNA">Casa noturna</option>
-                <option value="PRODUTOR_EVENTOS">Produtor de eventos</option>
+                <option value="PRODUTOR_EVENTOS">Produtora de eventos</option>
                 <option value="CASA_EVENTOS">Casa de eventos</option>
+                <option value="RESTAURANTE">Restaurante</option>
+                <option value="CONVENIENCIA">Conveniência</option>
+                <option value="HAMBURGUERIA">Hamburgueria</option>
+                <option value="PIZZARIA">Pizzaria</option>
+                <option value="LANCHONETE">Lanchonete</option>
               </select>
             </div>
             <div class="new-establishment-field">
               <label for="novoEstabelecimentoDocumento">CPF ou CNPJ <span class="required">*</span></label>
               <input class="form-control" id="novoEstabelecimentoDocumento" inputmode="text" autocapitalize="characters" required placeholder="Informe o CPF ou CNPJ" />
             </div>
-            <fieldset class="new-establishment-choices">
-              <legend>O que deseja vender? <span class="required">*</span></legend>
-              <div class="new-establishment-choice-grid">
-                <label class="new-establishment-choice"><input type="radio" name="novoEstabelecimentoVenda" value="PRODUTOS" required><span>Somente produtos</span></label>
-                <label class="new-establishment-choice"><input type="radio" name="novoEstabelecimentoVenda" value="INGRESSOS"><span>Somente ingressos</span></label>
-                <label class="new-establishment-choice"><input type="radio" name="novoEstabelecimentoVenda" value="AMBOS"><span>Produtos e ingressos</span></label>
-              </div>
-            </fieldset>
+
             <label class="responsible-toggle">
               <input id="novoEstabelecimentoUsarResponsavelPrincipal" type="checkbox" checked>
               <span>Usar o responsável principal da empresa</span>
@@ -1571,7 +1566,7 @@
     </section>
 
     <script src="js/config.js"></script>
-    <script src="js/session.js"></script>
+    <script src="js/session.js?v=2"></script>
     <script>
       document.querySelectorAll('input[type="tel"], input[inputmode="tel"]').forEach((campo) => {
         campo.addEventListener("input", () => {
@@ -1629,13 +1624,13 @@
         novoEstabelecimentoComplemento: document.getElementById("novoEstabelecimentoComplemento"),
         btnRemoverNovoEstabelecimento: document.getElementById("btnRemoverNovoEstabelecimento"),
         formNovoAcesso: document.getElementById("formNovoAcesso"),
-        emailNovoAcesso: document.getElementById("emailNovoAcesso"),
-        telefoneNovoAcesso: document.getElementById("telefoneNovoAcesso"),
+        documentoNovoAcesso: document.getElementById("documentoNovoAcesso"),
+        codigoNovoAcesso: document.getElementById("codigoNovoAcesso"),
+        emailContaAcesso: document.getElementById("emailContaAcesso"),
+        ajudaEmail: document.getElementById("ajudaEmail"),
+        ajudaCodigo: document.getElementById("ajudaCodigo"),
+        btnTrocarDocumento: document.getElementById("btnTrocarDocumento"),
         btnNovoAcesso: document.getElementById("btnNovoAcesso"),
-        btnEsqueciDados: document.getElementById("btnEsqueciDados"),
-        formRecuperarDados: document.getElementById("formRecuperarDados"),
-        emailRecuperarDados: document.getElementById("emailRecuperarDados"),
-        btnEnviarRecuperacao: document.getElementById("btnEnviarRecuperacao"),
         btnAtualizarPagina: document.getElementById("btnAtualizarPagina"),
         btnVoltarTopo: document.getElementById("btnVoltarTopo"),
         seletorEstabelecimento: document.getElementById("seletorEstabelecimento"),
@@ -1677,7 +1672,7 @@
           return tokenRecebido;
         }
 
-        return sessionStorage.getItem(STORAGE_KEY);
+        return ClubbarSession.get();
       }
 
       let token = obterToken();
@@ -1773,7 +1768,7 @@
 
         if (!resposta.ok) {
           if (resposta.status === 401) {
-            sessionStorage.removeItem(STORAGE_KEY);
+            ClubbarSession.clear();
           }
 
           let mensagem = dados.detail || "Não foi possível concluir a ação.";
@@ -1802,10 +1797,12 @@
         elementos.telaErro.querySelector("h1").textContent = semToken
           ? "Acesse seu cadastro"
           : "Entre novamente";
-        elementos.textoErroAcesso.textContent = semToken
-          ? ""
-          : mensagem + " Informe seus dados para entrar novamente.";
-        elementos.textoErroAcesso.classList.toggle("hidden", semToken);
+        const cadastroConcluido = new URLSearchParams(window.location.search).get("cadastro") === "concluido";
+        elementos.textoErroAcesso.textContent = cadastroConcluido
+          ? "Cadastro realizado! Informe o CPF ou CNPJ cadastrado para receber o código de acesso."
+          : semToken ? "Informe o CPF ou CNPJ cadastrado para receber um código no e-mail."
+          : mensagem + " Solicite um código para entrar novamente.";
+        elementos.textoErroAcesso.classList.remove("hidden");
       }
 
       function mostrarPortal() {
@@ -1850,6 +1847,16 @@
           : "";
         const resumo = await api(`/portal-parceiro/resumo${filtroEstabelecimento}`);
         resumoAtual = resumo;
+        const unidadeAtual = (resumo.estabelecimentos || []).find(
+          item => item.leadestabelecimento_id === estabelecimentoSelecionadoId,
+        );
+        const possuiRetificacaoPendente = (unidadeAtual?.contratos || []).some(
+          item => item.tipoinstrumento === "RETIFICACAO" && ["RASCUNHO", "ENVIADO"].includes(item.status),
+        );
+        if (!paginaAtual && unidadeAtual && ["ACEITOU_PARCERIA", "CONVERTIDO"].includes(unidadeAtual.status) && !possuiRetificacaoPendente) {
+          window.location.replace("portal-lead-estabelecimentos.html");
+          return;
+        }
 
         elementos.saudacao.textContent = resumo.nmresponsavel || "parceiro";
         document.querySelectorAll("[data-nome-lead]").forEach((elemento) => {
@@ -2497,7 +2504,7 @@
       async function cadastrarNovoEstabelecimento(evento) {
         evento.preventDefault();
         const usarResponsavelPrincipal = elementos.novoEstabelecimentoUsarResponsavelPrincipal.checked;
-        const tipoVenda = elementos.formEstabelecimento.querySelector('input[name="novoEstabelecimentoVenda"]:checked')?.value;
+        const tipoVenda = "AMBOS";
         if (!elementos.novoEstabelecimentoNome.value.trim()) {
           mostrarToast("Informe o nome do estabelecimento.", true);
           elementos.novoEstabelecimentoNome.focus();
@@ -2518,11 +2525,7 @@
           elementos.novoEstabelecimentoDocumento.focus();
           return;
         }
-        if (!tipoVenda) {
-          mostrarToast("Selecione o que deseja vender.", true);
-          elementos.formEstabelecimento.querySelector('input[name="novoEstabelecimentoVenda"]')?.focus();
-          return;
-        }
+
         if (elementos.novoEstabelecimentoCep.value.replace(/\D/g, "").length !== 8) {
           mostrarToast("Informe um CEP válido com 8 dígitos.", true);
           elementos.novoEstabelecimentoCep.focus();
@@ -2634,78 +2637,71 @@
           elementos.novoEstabelecimentoUsarResponsavelPrincipal.checked,
         ),
       );
+      let aguardandoCodigo = false;
+      let aguardandoEmail = false;
+      elementos.btnTrocarDocumento.addEventListener("click", () => {
+        aguardandoCodigo = false;
+        aguardandoEmail = false;
+        elementos.documentoNovoAcesso.readOnly = false;
+        elementos.emailContaAcesso.value = "";
+        elementos.emailContaAcesso.readOnly = false;
+        elementos.emailContaAcesso.required = false;
+        elementos.emailContaAcesso.classList.add("hidden");
+        elementos.ajudaEmail.classList.add("hidden");
+        elementos.codigoNovoAcesso.value = "";
+        elementos.codigoNovoAcesso.required = false;
+        elementos.codigoNovoAcesso.classList.add("hidden");
+        elementos.ajudaCodigo.classList.add("hidden");
+        elementos.btnTrocarDocumento.classList.add("hidden");
+        elementos.btnNovoAcesso.textContent = "Receber código";
+        elementos.documentoNovoAcesso.focus();
+      });
       elementos.formNovoAcesso.addEventListener("submit", async (evento) => {
         evento.preventDefault();
+        const documento = elementos.documentoNovoAcesso.value.trim();
         elementos.btnNovoAcesso.disabled = true;
-        elementos.btnNovoAcesso.textContent = "Entrando...";
+        elementos.btnNovoAcesso.textContent = aguardandoCodigo ? "Entrando..." : "Enviando...";
         try {
-          const resposta = await fetch(
-            `${CLUBBAR_CONFIG.API_BASE_URL}/portal-parceiro/entrar`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                email: elementos.emailNovoAcesso.value.trim().toLowerCase(),
-                telefone: elementos.telefoneNovoAcesso.value.trim(),
-              }),
-            },
-          );
+          const rota = aguardandoCodigo ? "confirmar-codigo" : "solicitar-codigo";
+          const corpo = { documento };
+          if (aguardandoEmail) corpo.email = elementos.emailContaAcesso.value.trim();
+          if (aguardandoCodigo) corpo.codigo = elementos.codigoNovoAcesso.value.trim();
+          const resposta = await fetch(`${CLUBBAR_CONFIG.API_BASE_URL}/portal-parceiro/${rota}`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo),
+          });
           const dados = await resposta.json();
-          if (!resposta.ok) throw new Error(dados.detail || "Não foi possível entrar.");
-          token = dados.acesso;
-          ClubbarSession.start(token);
-          window.location.href = "portal-lead-estabelecimentos.html";
-          return;
+          if (!resposta.ok) throw new Error(typeof dados.detail === "string" ? dados.detail : "Confira os dados informados.");
+          if (dados.requer_email && !aguardandoCodigo) {
+            aguardandoEmail = true;
+            elementos.documentoNovoAcesso.readOnly = true;
+            elementos.emailContaAcesso.required = true;
+            elementos.emailContaAcesso.classList.remove("hidden");
+            elementos.ajudaEmail.classList.remove("hidden");
+            elementos.btnTrocarDocumento.classList.remove("hidden");
+            elementos.emailContaAcesso.focus();
+            return;
+          }
+          if (aguardandoCodigo) {
+            ClubbarSession.start(dados.acesso);
+            window.location.href = "portal-lead-estabelecimentos.html";
+            return;
+          }
+          aguardandoCodigo = true;
+          elementos.documentoNovoAcesso.readOnly = true;
+          elementos.emailContaAcesso.readOnly = aguardandoEmail;
+          elementos.codigoNovoAcesso.required = true;
+          elementos.codigoNovoAcesso.classList.remove("hidden");
+          elementos.ajudaCodigo.textContent = dados.email_mascarado
+            ? `Enviamos o código para ${dados.email_mascarado}. Verifique também a caixa de spam.`
+            : "Se os dados corresponderem a uma conta, enviaremos um código ao e-mail cadastrado. Verifique também a caixa de spam.";
+          elementos.ajudaCodigo.classList.remove("hidden");
+          elementos.btnTrocarDocumento.classList.remove("hidden");
+          elementos.codigoNovoAcesso.focus();
         } catch (erro) {
-          mostrarToast(erro.message, true);
+          mostrarToast(erro.message || "Não foi possível acessar. Tente novamente.", true);
         } finally {
           elementos.btnNovoAcesso.disabled = false;
-          elementos.btnNovoAcesso.textContent = "Confirmar";
-        }
-      });
-
-      elementos.btnEsqueciDados.addEventListener("click", () => {
-        elementos.emailRecuperarDados.value = elementos.emailNovoAcesso.value.trim();
-        elementos.formRecuperarDados.classList.toggle("hidden");
-        if (!elementos.formRecuperarDados.classList.contains("hidden")) {
-          elementos.emailRecuperarDados.focus();
-        }
-      });
-
-      elementos.formRecuperarDados.addEventListener("submit", async (evento) => {
-        evento.preventDefault();
-        elementos.btnEnviarRecuperacao.disabled = true;
-        elementos.btnEnviarRecuperacao.textContent = "Enviando...";
-        try {
-          const resposta = await fetch(
-            `${CLUBBAR_CONFIG.API_BASE_URL}/portal-parceiro/recuperar-dados`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                email: elementos.emailRecuperarDados.value.trim().toLowerCase(),
-              }),
-            },
-          );
-          const dados = await resposta.json();
-          if (!resposta.ok) {
-            const detalhe = dados.detail;
-            const mensagem = Array.isArray(detalhe)
-              ? detalhe
-                  .map((item) => item.description || item.msg || JSON.stringify(item))
-                  .join(" ")
-              : detalhe && typeof detalhe === "object"
-                ? detalhe.description || detalhe.message || JSON.stringify(detalhe)
-                : detalhe || "Não foi possível enviar os dados.";
-            throw new Error(mensagem);
-          }
-          mostrarToast(dados.mensagem);
-          elementos.formRecuperarDados.classList.add("hidden");
-        } catch (erro) {
-          mostrarToast(erro.message, true);
-        } finally {
-          elementos.btnEnviarRecuperacao.disabled = false;
-          elementos.btnEnviarRecuperacao.textContent = "Enviar meu número de telefone";
+          elementos.btnNovoAcesso.textContent = aguardandoCodigo ? "Entrar" : "Receber código";
         }
       });
 
