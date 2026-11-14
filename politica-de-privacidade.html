@@ -118,7 +118,7 @@
       </section>
 
       <article>
-        <p class="updated"><strong>Última atualização:</strong> 23 de setembro de 2026.</p>
+        <p class="updated"><strong>Última atualização:</strong> 13 de novembro de 2026.</p>
 
         <div class="highlight">
           Esta política explica quais dados pessoais podem ser tratados pelo Clubbar, para quais finalidades, com quem podem ser compartilhados e como exercer seus direitos.
@@ -148,13 +148,13 @@
         </ul>
 
         <h2>4. Pagamentos</h2>
-        <p>Os pagamentos são processados com o Asaas, parceiro de serviços de pagamento utilizado pelo Clubbar. Informações necessárias para criar e acompanhar cobranças podem ser compartilhadas com esse parceiro. Dados de cartão, PIX e demais dados financeiros são tratados de acordo com os fluxos e medidas de segurança do provedor de pagamento.</p>
+        <p>Os pagamentos são processados pelo Mercado Pago, provedor de serviços de pagamento utilizado pelo Clubbar. Informações necessárias para criar e acompanhar cobranças podem ser compartilhadas com esse provedor. Dados de cartão, PIX e demais dados financeiros são tratados de acordo com os fluxos e medidas de segurança do provedor de pagamento.</p>
 
         <h2>5. Compartilhamento de dados</h2>
         <p>Compartilhamos apenas os dados necessários para a execução do serviço, especialmente com:</p>
         <ul>
           <li>estabelecimentos e organizadores responsáveis pelo produto ou evento comprado, para atendimento, entrega, retirada, controle de acesso e suporte;</li>
-          <li>Asaas e outros prestadores estritamente necessários ao processamento de pagamentos;</li>
+          <li>Mercado Pago e outros prestadores estritamente necessários ao processamento de pagamentos;</li>
           <li>fornecedores de infraestrutura, hospedagem, comunicação e segurança que apoiam a operação do Clubbar;</li>
           <li>autoridades públicas, quando houver obrigação legal, regulatória ou ordem válida.</li>
         </ul>
@@ -188,5 +188,22 @@
     </main>
 
     <footer>© 2026 Clubbar. Todos os direitos reservados.</footer>
+    <script src="js/config.js"></script>
+    <script>
+      (async () => {
+        try {
+          const resposta = await fetch(`${CLUBBAR_CONFIG.API_BASE_URL}/politicas/compra/vigente?tipo=PRIVACIDADE`, { cache: 'no-store' });
+          if (!resposta.ok) return;
+          const politica = await resposta.json();
+          if (typeof politica.conteudo !== 'string' || !politica.conteudo.trim()) return;
+          const artigo = document.querySelector('main article');
+          const texto = document.createElement('div');
+          texto.style.whiteSpace = 'pre-wrap';
+          texto.style.lineHeight = '1.6';
+          texto.textContent = politica.conteudo;
+          artigo.replaceChildren(texto);
+        } catch (_) { /* Mantém o texto local quando a API estiver indisponível. */ }
+      })();
+    </script>
   </body>
 </html>
