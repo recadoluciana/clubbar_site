@@ -330,9 +330,14 @@
         return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       }
 
-      function renderizarConclusao() {
+      function renderizarConclusao(ativacaoPendente = false) {
         el.pagamento.replaceChildren();
         el.pagamento.classList.remove("hidden");
+        if (ativacaoPendente) {
+          const aviso = document.createElement("p");
+          aviso.textContent = "Contrato assinado. O acesso ao Clubbar Partner está pendente de verificação pela equipe Clubbar.";
+          el.pagamento.append(aviso);
+        }
         const concluir = document.createElement("button");
         concluir.className = "button green";
         concluir.textContent = "Voltar ao portal";
@@ -514,7 +519,10 @@
         el.confirmarAceite.classList.toggle("hidden", foiAceito);
         el.confirmarAceite.disabled = foiAceito || !el.aceite.checked;
         el.pagamento.classList.toggle("hidden", !foiAceito);
-        if (foiAceito) renderizarConclusao();
+        if (foiAceito) renderizarConclusao(
+          contratoAtual.tipoinstrumento !== "RETIFICACAO" &&
+          estabelecimento.status === "ACEITOU_PARCERIA"
+        );
         el.carregando.classList.add("hidden");
         el.erro.classList.add("hidden");
         el.conteudo.classList.remove("hidden");
