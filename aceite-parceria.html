@@ -368,8 +368,8 @@
         valoresPadrao.hidden = !novaRegra;
         valoresPadrao.textContent = novaRegra
           ? `Anuidade: ${moeda(condicoesPadrao.vranuidade)}; mensalidade: ${moeda(condicoesPadrao.vrmensalidade)}. Valor zero indica isenção.` : "";
-        plano.hidden = !requerPlano;
-        modalidade.required = requerPlano;
+        plano.hidden = !requerPlano || novaRegra;
+        modalidade.required = requerPlano && !novaRegra;
         modalidade.value = "";
         mensalidade.value = "";
         mensalidade.required = false;
@@ -389,7 +389,7 @@
               document.getElementById("erroPreenchimento").textContent = "Informe um CPF com 11 dígitos ou CNPJ com 14 dígitos e o nome completo ou razão social.";
               return;
             }
-            const planoDados = requerPlano ? { modalidade_comercial: modalidade.value, mensalidade_acordada: !novaRegra && modalidade.value === "MENSALIDADE" ? Number(mensalidade.value) : null } : {};
+            const planoDados = requerPlano && !novaRegra ? { modalidade_comercial: modalidade.value, mensalidade_acordada: modalidade.value === "MENSALIDADE" ? Number(mensalidade.value) : null } : {};
             terminar({cpfcnpj, nmrazaosocial, ...planoDados});
           };
           document.getElementById("cancelarPreenchimento").onclick = () => terminar(null);
