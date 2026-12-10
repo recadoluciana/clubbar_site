@@ -227,6 +227,7 @@
             <option value="EXPERIENCIA">Três meses gratuitos; mensalidade negociada depois</option>
             <option value="MENSALIDADE">Mensalidade negociada desde o início</option>
           </select></label>
+          <p id="valoresPadraoContrato" hidden></p>
           <label id="linhaMensalidade" hidden>Mensalidade acordada (R$) <input id="mensalidadeAcordada" type="number" min="0.01" max="99999999.99" step="0.01" style="display:block;width:100%;padding:10px;box-sizing:border-box"></label>
         </div>
         <p id="erroPreenchimento" role="alert" style="color:#b42318"></p>
@@ -347,7 +348,7 @@
         el.pagamento.append(concluir);
       }
 
-      function solicitarDados(dados, requerPlano = false) {
+      function solicitarDados(dados, requerPlano = false, condicoesPadrao = null) {
         const dialog = document.getElementById("completarDados");
         const form = document.getElementById("formDadosContrato");
         const documento = document.getElementById("documentoAssinatura");
@@ -358,6 +359,15 @@
         const modalidade = document.getElementById("modalidadeComercial");
         const mensalidade = document.getElementById("mensalidadeAcordada");
         const linhaMensalidade = document.getElementById("linhaMensalidade");
+        const valoresPadrao = document.getElementById("valoresPadraoContrato");
+        const novaRegra = condicoesPadrao !== null;
+        modalidade.options[1].textContent = novaRegra
+          ? "Três meses isentos; valores acordados depois" : "Três meses gratuitos; mensalidade negociada depois";
+        modalidade.options[2].textContent = novaRegra
+          ? "Valores acordados desde o início" : "Mensalidade negociada desde o início";
+        valoresPadrao.hidden = !novaRegra;
+        valoresPadrao.textContent = novaRegra
+          ? `Anuidade: ${moeda(condicoesPadrao.vranuidade)}; mensalidade: ${moeda(condicoesPadrao.vrmensalidade)}. Valor zero indica isenção.` : "";
         plano.hidden = !requerPlano;
         modalidade.required = requerPlano;
         modalidade.value = "";
@@ -365,8 +375,8 @@
         mensalidade.required = false;
         linhaMensalidade.hidden = true;
         modalidade.onchange = () => {
-          linhaMensalidade.hidden = modalidade.value !== "MENSALIDADE";
-          mensalidade.required = modalidade.value === "MENSALIDADE";
+          linhaMensalidade.hidden = novaRegra || modalidade.value !== "MENSALIDADE";
+          mensalidade.required = !novaRegra && modalidade.value === "MENSALIDADE";
         };
         el.carregando.classList.add("hidden");
         return new Promise(resolve => {
@@ -379,7 +389,7 @@
               document.getElementById("erroPreenchimento").textContent = "Informe um CPF com 11 dígitos ou CNPJ com 14 dígitos e o nome completo ou razão social.";
               return;
             }
-            const planoDados = requerPlano ? { modalidade_comercial: modalidade.value, mensalidade_acordada: modalidade.value === "MENSALIDADE" ? Number(mensalidade.value) : null } : {};
+            const planoDados = requerPlano ? { modalidade_comercial: modalidade.value, mensalidade_acordada: !novaRegra && modalidade.value === "MENSALIDADE" ? Number(mensalidade.value) : null } : {};
             terminar({cpfcnpj, nmrazaosocial, ...planoDados});
           };
           document.getElementById("cancelarPreenchimento").onclick = () => terminar(null);
@@ -489,7 +499,9 @@
           };
           const requerPlano = contratoAtual.conteudocontrato.includes("{{CONDICOES_COMERCIAIS}}");
           if (requerPlano || ![11, 14].includes(dados.cpfcnpj.replace(/[^0-9a-z]/gi, "").length) || dados.nmrazaosocial.trim().length < 2) {
-            dados = await solicitarDados(dados, requerPlano);
+            const condicoesPadrao = contratoAtual.vranuidade != null && contratoAtual.vrmensalidade != null
+              ? { vranuidade: contratoAtual.vranuidade, vrmensalidade: contratoAtual.vrmensalidade } : null;
+            dados = await solicitarDados(dados, requerPlano, condicoesPadrao);
             if (!dados) {
               window.location.replace(`portal-lead.html?leadestabelecimento_id=${estabelecimentoId}`);
               return;
