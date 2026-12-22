@@ -202,7 +202,7 @@
 
         <div class="accepted hidden" id="aceito">✓ Contrato aceito e assinado</div>
 
-        <p class="decision-copy">
+        <p class="decision-copy" id="orientacaoAceite">
           Este contrato se refere somente ao estabelecimento selecionado.
           Aguarde o recebimento do e-mail com dados para login no Clubbar Partner.
         </p>
@@ -444,16 +444,27 @@
           : estabelecimento?.contratos?.find(
               item => item.tipoinstrumento === "RETIFICACAO" && ["RASCUNHO", "ENVIADO"].includes(item.status),
             ) || estabelecimento?.contratos?.find(
-              item => item.tipoinstrumento !== "RETIFICACAO" && item.status !== "ACEITO",
-            ) || estabelecimento?.contratos?.[0];
+              item => ["RASCUNHO", "ENVIADO"].includes(item.status),
+            ) || estabelecimento?.contratos?.find(
+              item => item.tipoinstrumento !== "RETIFICACAO" && item.status === "ACEITO" && !item.substituido_por_id,
+            );
         if (!estabelecimento || !contratoAtual?.conteudocontrato) {
           throw new Error("O contrato ainda não foi disponibilizado para este estabelecimento.");
         }
+        if (contratoAtual.status === "CANCELADO") {
+          throw new Error("Este documento foi cancelado.");
+        }
         el.nomeLead.textContent = resumo.nmresponsavel || "Lead";
         el.nomeEstabelecimento.textContent = estabelecimento.nmestabelecimento || "Estabelecimento";
+        const substitutivo = contratoAtual.tipoinstrumento === "SUBSTITUICAO";
         el.tituloContrato.textContent = contratoAtual.tipoinstrumento === "RETIFICACAO"
           ? `Retificação nº ${contratoAtual.nrretificacao} do contrato`
-          : `Contrato ${contratoAtual.versao}`;
+          : substitutivo ? "Contrato de parceria" : `Contrato ${contratoAtual.versao}`;
+        if (substitutivo) {
+          document.getElementById("orientacaoAceite").textContent = contratoAtual.status === "ACEITO"
+            ? `Este contrato substituiu o contrato nº ${contratoAtual.contratoorigem_id}. Os documentos assinados ficam no histórico.`
+            : `Este contrato substituirá o contrato nº ${contratoAtual.contratoorigem_id} após a sua assinatura.`;
+        }
         el.textoContrato.textContent = contratoAtual.conteudocontrato;
         if (contratoAtual.status === "RASCUNHO") {
           let dados = {
@@ -472,7 +483,7 @@
           });
           el.textoContrato.textContent = contratoAtual.conteudocontrato;
         }
-        if (contratoAtual.tipoinstrumento !== "RETIFICACAO" && contratoAtual.status !== "ACEITO" && enderecoPrecisaRevisao(estabelecimento, contratoAtual)) {
+        if (contratoAtual.tipoinstrumento === "ORIGINAL" && contratoAtual.status !== "ACEITO" && enderecoPrecisaRevisao(estabelecimento, contratoAtual)) {
           const endereco = await solicitarEndereco(estabelecimento);
           if (!endereco) {
             window.location.replace(`portal-lead.html?leadestabelecimento_id=${estabelecimentoId}`);
@@ -490,8 +501,8 @@
         el.aceito.classList.toggle("hidden", !foiAceito);
         el.confirmarAceite.classList.toggle("hidden", foiAceito);
         el.confirmarAceite.disabled = foiAceito || !el.aceite.checked;
-        el.pagamento.classList.toggle("hidden", !foiAceito);
-        if (foiAceito) renderizarConclusao(
+        el.pagamento.classList.toggle("hidden", !foiAceito || substitutivo);
+        if (foiAceito && !substitutivo) renderizarConclusao(
           contratoAtual.tipoinstrumento !== "RETIFICACAO" &&
           estabelecimento.status === "ACEITOU_PARCERIA"
         );
@@ -521,7 +532,9 @@
           await api(`/portal-parceiro/contratos/${contratoAtual.leadestabelecimentocontrato_id}/aceitar`, { method: "PATCH" });
           toast(contratoAtual.tipoinstrumento === "RETIFICACAO"
             ? "Retificação assinada com sucesso."
-            : "Contrato assinado e parceria aceita com sucesso.");
+            : contratoAtual.tipoinstrumento === "SUBSTITUICAO"
+              ? "Novo contrato assinado com sucesso."
+              : "Contrato assinado e parceria aceita com sucesso.");
           await carregar();
         } catch (erro) {
           toast(erro.message, true);
