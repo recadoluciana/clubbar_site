@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Visualizar contrato | Clubbar</title>
+    <title>Visualizar pré-contrato | Clubbar</title>
     <link rel="icon" type="image/png" href="assets/images/coruja.png" />
     <style>
       :root {
@@ -142,13 +142,13 @@
       <span></span>
     </header>
 
-    <div class="state" id="carregando">Carregando contrato...</div>
+    <div class="state" id="carregando">Carregando pré-contrato...</div>
     <div class="state hidden" id="erro"></div>
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
     <main class="hidden" id="conteudo">
       <h1 class="lead-name" id="nomeLead"></h1>
-      <p class="subtitle">Visualizar contrato</p>
+      <p class="subtitle">Visualizar pré-contrato</p>
       <section class="card">
         <h2 class="establishment-title" id="tituloEstabelecimento"></h2>
         <div id="dadosEstabelecimento"></div>
@@ -293,7 +293,7 @@
           campo("Cidade", estabelecimento.cidade_id, { campo:"cidade_id", select:true, disabled:true }),
         );
         const cardTaxas = document.createElement("section"); cardTaxas.className = "edit-card";
-        cardTaxas.innerHTML = `<h3>Taxas e datas</h3><p class="readonly-note">Estas informações são definidas no contrato e não podem ser alteradas nesta tela.</p><div class="edit-grid"></div>`;
+        cardTaxas.innerHTML = `<h3>Taxas e datas</h3><p class="readonly-note">Estas informações são definidas no pré-contrato e não podem ser alteradas nesta tela.</p><div class="edit-grid"></div>`;
         const taxasGrid = cardTaxas.querySelector(".edit-grid");
         taxasGrid.append(campo("Taxa de produtos", `${texto(estabelecimento.vrtaxaprod)}%`, { disabled:true }), campo("Taxa de ingressos", `${texto(estabelecimento.vrtaxaing)}%`, { disabled:true }), campo("Valor mínimo cobrado por ingresso", moeda(estabelecimento.vrtaxaminimaingresso), { disabled:true }), campo("Data de criação", dataHora(estabelecimento.dtcriacao), { disabled:true }), campo("Última atualização", dataHora(estabelecimento.dtultatu), { disabled:true }), campo("Data de conversão", dataHora(estabelecimento.dtconversao), { disabled:true }));
         el.dadosEstabelecimento.append(cardDados, cardEndereco, cardTaxas);
@@ -381,10 +381,10 @@
           el.tituloContrato.textContent =
             contratoAtual.tipoinstrumento === "RETIFICACAO"
               ? `Retificação nº ${contratoAtual.nrretificacao} - ${nomeStatus(contratoAtual.status)}`
-              : `Contrato ${contratoAtual.versao} - ${nomeStatus(contratoAtual.status)}`;
+              : `Pré-contrato ${contratoAtual.versao} - ${nomeStatus(contratoAtual.status)}`;
           el.textoContrato.textContent = contratoAtual.conteudocontrato;
           if (contratoAtual.status === "ACEITO") {
-            el.statusAssinado.innerHTML = `Contrato assinado em ${dataHora(contratoAtual.dtaceite)}.<a href="contrato-assinado.html?leadestabelecimento_id=${estabelecimentoId}">Ver contrato assinado</a>`;
+            el.statusAssinado.innerHTML = `Pré-contrato assinado em ${dataHora(contratoAtual.dtaceite)}.<a href="contrato-assinado.html?leadestabelecimento_id=${estabelecimentoId}">Ver pré-contrato assinado</a>`;
             el.statusAssinado.classList.remove("hidden");
           }
           el.carregando.classList.add("hidden");

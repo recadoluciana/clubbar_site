@@ -177,12 +177,12 @@
       <span></span>
     </header>
 
-    <div class="state" id="carregando">Carregando contrato...</div>
+    <div class="state" id="carregando">Carregando pré-contrato...</div>
     <div class="state hidden" id="erro"></div>
 
     <main class="hidden" id="conteudo">
       <h1 class="lead-name" id="nomeLead"></h1>
-      <p class="subtitle">Leia atentamente o seu contrato</p>
+      <p class="subtitle">Leia atentamente o seu pré-contrato</p>
       <p class="establishment-name" id="nomeEstabelecimento"></p>
 
       <section class="card">
@@ -191,24 +191,24 @@
 
         <div class="tools">
           <button class="button secondary" id="baixarPdf" type="button">
-            Baixar contrato em PDF
+            Baixar pré-contrato em PDF
           </button>
         </div>
 
         <label class="check-row" id="areaAceite">
           <input id="aceite" type="checkbox" />
-          <span>Li e aceito o contrato</span>
+          <span>Li e aceito o pré-contrato</span>
         </label>
 
-        <div class="accepted hidden" id="aceito">✓ Contrato aceito e assinado</div>
+        <div class="accepted hidden" id="aceito">✓ Pré-contrato aceito e assinado</div>
 
         <p class="decision-copy" id="orientacaoAceite">
-          Este contrato se refere somente ao estabelecimento selecionado.
+          Este pré-contrato se refere somente ao estabelecimento selecionado.
           Aguarde o recebimento do e-mail com dados para login no Clubbar Partner.
         </p>
 
         <button class="button" id="confirmarAceite" type="button" disabled>
-          Assinar contrato
+          Assinar pré-contrato
         </button>
 
         <div class="payment hidden" id="pagamento"></div>
@@ -217,12 +217,12 @@
 
     <dialog id="completarDados" style="border:0;border-radius:16px;padding:24px;width:min(440px,85vw)">
       <form id="formDadosContrato" style="display:grid;gap:14px">
-        <h2>Complete os dados do contrato</h2>
-        <p>Informe os dados abaixo para revisar o contrato e assinar. Se cancelar, a assinatura será encerrada.</p>
+        <h2>Complete os dados do pré-contrato</h2>
+        <p>Informe os dados abaixo para revisar o pré-contrato e assinar. Se cancelar, a assinatura será encerrada.</p>
         <label>CPF ou CNPJ <input id="documentoAssinatura" required maxlength="18" inputmode="text" autocapitalize="characters" style="display:block;width:100%;padding:10px;box-sizing:border-box"></label>
         <label>Nome completo ou razão social <input id="nomeAssinatura" required minlength="2" maxlength="160" style="display:block;width:100%;padding:10px;box-sizing:border-box"></label>
         <p id="erroPreenchimento" role="alert" style="color:#b42318"></p>
-        <button class="button" type="submit">Continuar para o contrato</button>
+        <button class="button" type="submit">Continuar para o pré-contrato</button>
         <button class="button secondary" id="cancelarPreenchimento" type="button">Cancelar e fechar</button>
       </form>
     </dialog>
@@ -230,7 +230,7 @@
     <dialog id="completarEndereco" style="border:0;border-radius:16px;padding:24px;width:min(480px,90vw);max-height:85vh;overflow:auto">
       <form id="formEnderecoContrato" style="display:grid;gap:12px">
         <h2>Endereço do estabelecimento</h2>
-        <p>Confirme o endereço completo que aparecerá no contrato antes de assinar. O complemento é opcional.</p>
+        <p>Confirme o endereço completo que aparecerá no pré-contrato antes de assinar. O complemento é opcional.</p>
         <label>CEP <input id="cepAssinatura" required inputmode="numeric" maxlength="9" placeholder="00000-000" style="display:block;width:100%;padding:10px;box-sizing:border-box"></label>
         <label>Endereço <input id="enderecoAssinatura" required maxlength="255" style="display:block;width:100%;padding:10px;box-sizing:border-box"></label>
         <label>Número <input id="numeroAssinatura" required maxlength="20" style="display:block;width:100%;padding:10px;box-sizing:border-box"></label>
@@ -239,7 +239,7 @@
         <label>Estado <select id="estadoAssinatura" required style="display:block;width:100%;padding:10px;box-sizing:border-box"></select></label>
         <label>Cidade <select id="cidadeAssinatura" required style="display:block;width:100%;padding:10px;box-sizing:border-box"></select></label>
         <p id="erroEndereco" role="alert" style="color:#b42318"></p>
-        <button class="button" type="submit">Atualizar e revisar contrato</button>
+        <button class="button" type="submit">Atualizar e revisar pré-contrato</button>
         <button class="button secondary" id="cancelarEndereco" type="button">Cancelar e fechar</button>
       </form>
     </dialog>
@@ -323,7 +323,7 @@
         el.pagamento.classList.remove("hidden");
         if (ativacaoPendente) {
           const aviso = document.createElement("p");
-          aviso.textContent = "Contrato assinado. O acesso ao Clubbar Partner está pendente de verificação pela equipe Clubbar.";
+          aviso.textContent = "Pré-contrato assinado. O acesso ao Clubbar Partner está pendente de verificação pela equipe Clubbar.";
           el.pagamento.append(aviso);
         }
         const concluir = document.createElement("button");
@@ -449,7 +449,7 @@
               item => item.tipoinstrumento !== "RETIFICACAO" && item.status === "ACEITO" && !item.substituido_por_id,
             );
         if (!estabelecimento || !contratoAtual?.conteudocontrato) {
-          throw new Error("O contrato ainda não foi disponibilizado para este estabelecimento.");
+          throw new Error("O pré-contrato ainda não foi disponibilizado para este estabelecimento.");
         }
         if (contratoAtual.status === "CANCELADO") {
           throw new Error("Este documento foi cancelado.");
@@ -458,12 +458,12 @@
         el.nomeEstabelecimento.textContent = estabelecimento.nmestabelecimento || "Estabelecimento";
         const substitutivo = contratoAtual.tipoinstrumento === "SUBSTITUICAO";
         el.tituloContrato.textContent = contratoAtual.tipoinstrumento === "RETIFICACAO"
-          ? `Retificação nº ${contratoAtual.nrretificacao} do contrato`
-          : substitutivo ? "Contrato de parceria" : `Contrato ${contratoAtual.versao}`;
+          ? `Retificação nº ${contratoAtual.nrretificacao} do pré-contrato`
+          : substitutivo ? "Pré-contrato de parceria" : `Pré-contrato ${contratoAtual.versao}`;
         if (substitutivo) {
           document.getElementById("orientacaoAceite").textContent = contratoAtual.status === "ACEITO"
-            ? `Este contrato substituiu o contrato nº ${contratoAtual.contratoorigem_id}. Os documentos assinados ficam no histórico.`
-            : `Este contrato substituirá o contrato nº ${contratoAtual.contratoorigem_id} após a sua assinatura.`;
+            ? `Este pré-contrato substituiu o pré-contrato nº ${contratoAtual.contratoorigem_id}. Os documentos assinados ficam no histórico.`
+            : `Este pré-contrato substituirá o pré-contrato nº ${contratoAtual.contratoorigem_id} após a sua assinatura.`;
         }
         el.textoContrato.textContent = contratoAtual.conteudocontrato;
         if (contratoAtual.status === "RASCUNHO") {
@@ -533,8 +533,8 @@
           toast(contratoAtual.tipoinstrumento === "RETIFICACAO"
             ? "Retificação assinada com sucesso."
             : contratoAtual.tipoinstrumento === "SUBSTITUICAO"
-              ? "Novo contrato assinado com sucesso."
-              : "Contrato assinado e parceria aceita com sucesso.");
+              ? "Novo pré-contrato assinado com sucesso."
+              : "Pré-contrato assinado e parceria aceita com sucesso.");
           await carregar();
         } catch (erro) {
           toast(erro.message, true);
@@ -548,7 +548,7 @@
             `${CLUBBAR_CONFIG.API_BASE_URL}/portal-parceiro/contratos/${contratoAtual.leadestabelecimentocontrato_id}/pdf`,
             { headers: { Authorization: `Bearer ${token}` } },
           );
-          if (!resposta.ok) throw new Error("Não foi possível gerar o PDF do contrato.");
+          if (!resposta.ok) throw new Error("Não foi possível gerar o PDF do pré-contrato.");
           const blob = await resposta.blob();
           const arquivo = new File([blob], `contrato-clubbar-${contratoAtual.leadestabelecimentocontrato_id}.pdf`, { type: "application/pdf" });
 

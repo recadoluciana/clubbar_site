@@ -1439,7 +1439,7 @@
                   type="button"
                   hidden
                 >
-                  Assinar contrato
+                  Assinar pré-contrato
                 </button>
                 <button
                   class="decision-button analyzing"
@@ -1449,7 +1449,7 @@
                 >
                   Documentos contratuais
                 </button>
-                <button class="decision-button analyzing" id="btnBaixarContrato" type="button" disabled>Baixar contrato em PDF</button>
+                <button class="decision-button analyzing" id="btnBaixarContrato" type="button" disabled>Baixar pré-contrato em PDF</button>
               </div>
             </div>
           </section>
@@ -1489,7 +1489,7 @@
 
     <section class="modal hidden" id="modalMateriais" role="dialog" aria-modal="true" aria-labelledby="tituloMateriais">
       <div class="modal-card">
-        <header class="panel-head"><div><h2 id="tituloMateriais">Materiais <span class="detail-lead-name" data-nome-lead></span></h2><p>Apresentações, propostas, contratos e demais arquivos.</p></div></header>
+        <header class="panel-head"><div><h2 id="tituloMateriais">Materiais <span class="detail-lead-name" data-nome-lead></span></h2><p>Apresentações, propostas, pré-contratos e demais arquivos.</p></div></header>
         <div class="panel-body"><div id="estabelecimentoMateriais" class="panel-establishment-name"></div><div class="list" id="listaMateriais"></div></div>
       </div>
     </section>
@@ -1713,7 +1713,7 @@
         const nomes = {
           APRESENTACAO: "Apresentação",
           PROPOSTA: "Proposta",
-          CONTRATO: "Contrato",
+          CONTRATO: "Pré-contrato",
           VIDEO: "Vídeo",
           OUTRO: "Material",
         };
@@ -1972,14 +1972,14 @@
           const tituloContrato = document.createElement("strong");
           tituloContrato.textContent = contrato.tipoinstrumento === "RETIFICACAO"
             ? `Retificação nº ${contrato.nrretificacao} — ${contrato.status}`
-            : `Contrato ${contrato.versao} — ${contrato.status}`;
+            : `Pré-contrato ${contrato.versao} — ${contrato.status}`;
           cardContrato.append(tituloContrato);
           const ferramentasContrato = document.createElement("div");
           ferramentasContrato.className = "contract-tools";
           const baixarPdf = document.createElement("button");
           baixarPdf.type = "button";
           baixarPdf.className = "decision-button analyzing";
-          baixarPdf.textContent = "Baixar contrato em PDF";
+          baixarPdf.textContent = "Baixar pré-contrato em PDF";
           baixarPdf.disabled = contrato.status !== "ACEITO";
           baixarPdf.addEventListener("click", () =>
             baixarContratoPdf(contrato.leadestabelecimentocontrato_id),
@@ -1997,14 +1997,14 @@
             aceitarContrato.type = "button";
             aceitarContrato.className = "decision-button accept";
             aceitarContrato.style.marginTop = "14px";
-            aceitarContrato.textContent = "Li e aceito o contrato";
+            aceitarContrato.textContent = "Li e aceito o pré-contrato";
             aceitarContrato.addEventListener("click", iniciarAceiteParceria);
             cardContrato.append(document.createElement("br"), aceitarContrato);
           }
           elementos.contratoEstabelecimento.append(cardContrato);
         } else if (!parceriaAceita && fluxoAceiteAberto) {
           elementos.contratoEstabelecimento.append(
-            criarVazio("Contrato ainda não disponibilizado para esta unidade."),
+            criarVazio("Pré-contrato ainda não disponibilizado para esta unidade."),
           );
         }
         document.querySelectorAll("[data-status]").forEach((botao) => {
@@ -2026,9 +2026,9 @@
           : "O documento ainda está sendo preparado para assinatura";
         elementos.btnVisualizarContrato.textContent = "Conferir e editar dados do seu cadastro";
         elementos.btnAceitarParceria.textContent = substituicaoPendente
-          ? "Visualizar e assinar novo contrato"
+          ? "Visualizar e assinar novo pré-contrato"
           : retificacaoPendente ? `Visualizar e assinar retificação nº ${retificacaoPendente.nrretificacao}`
-            : "Visualizar e assinar contrato";
+            : "Visualizar e assinar pré-contrato";
         const documentosAssinados = contratos.filter(
           item => item.status === "ACEITO" && item.conteudocontrato,
         );
@@ -2041,7 +2041,7 @@
         const contratoAceito = contratos.find(item => item.status === "ACEITO");
         baixar.hidden = true;
         baixar.disabled = !contratoAceito;
-        baixar.title = contratoAceito ? "Baixar o contrato aceito" : "Disponível após assinar o contrato";
+        baixar.title = contratoAceito ? "Baixar o pré-contrato aceito" : "Disponível após assinar o pré-contrato";
         baixar.onclick = () => {
           if (contratoAceito) baixarContratoPdf(contratoAceito.leadestabelecimentocontrato_id);
         };
@@ -2350,7 +2350,7 @@
           );
           if (!resposta.ok) {
             const dados = await resposta.json().catch(() => ({}));
-            throw new Error(dados.detail || "Não foi possível gerar o PDF do contrato.");
+            throw new Error(dados.detail || "Não foi possível gerar o PDF do pré-contrato.");
           }
           const blob = await resposta.blob();
           const arquivo = new File([blob], `contrato-clubbar-${contratoId}.pdf`, { type: "application/pdf" });
@@ -2363,7 +2363,7 @@
           link.click();
           link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 30000);
-          mostrarToast("Contrato em PDF gerado com sucesso.");
+          mostrarToast("Pré-contrato em PDF gerado com sucesso.");
         } catch (erro) {
           if (erro?.name !== "AbortError") mostrarToast(erro.message, true);
         }
