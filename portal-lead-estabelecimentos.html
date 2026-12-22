@@ -52,9 +52,10 @@
       const contratos = e.contratos || [];
       const parceriaAceita = ['ACEITOU_PARCERIA', 'CONVERTIDO'].includes(e.status);
       const retificacaoPendente = contratos.find(c => c.tipoinstrumento === 'RETIFICACAO' && ['RASCUNHO', 'ENVIADO'].includes(c.status));
-      const contratoPendente = contratos.find(c => c.tipoinstrumento !== 'RETIFICACAO' && ['RASCUNHO', 'ENVIADO'].includes(c.status));
+      const contratoPendente = contratos.find(c => c.tipoinstrumento === 'ORIGINAL' && ['RASCUNHO', 'ENVIADO'].includes(c.status));
+      const substituicaoPendente = contratos.find(c => c.tipoinstrumento === 'SUBSTITUICAO' && c.status === 'ENVIADO');
       const contratoOriginalAssinado = contratos.some(c => c.tipoinstrumento !== 'RETIFICACAO' && c.status === 'ACEITO');
-      const documentoPendente = retificacaoPendente || contratoPendente;
+      const documentoPendente = substituicaoPendente || retificacaoPendente || contratoPendente;
       const precisaContinuar = (!parceriaAceita && !documentoPendente) || Boolean(documentoPendente && !documentoPendente.conteudocontrato);
       const destino = `portal-lead.html?leadestabelecimento_id=${encodeURIComponent(e.leadestabelecimento_id)}`;
       if (precisaContinuar) {
@@ -115,7 +116,8 @@
           const assinar = document.createElement('a');
           assinar.className = 'store-action partner-action';
           assinar.href = `aceite-parceria.html?leadestabelecimento_id=${encodeURIComponent(e.leadestabelecimento_id)}&contrato_id=${encodeURIComponent(documentoPendente.leadestabelecimentocontrato_id)}`;
-          assinar.textContent = retificacaoPendente ? 'Visualizar e assinar retificação' : 'Visualizar e assinar contrato';
+          assinar.textContent = substituicaoPendente ? 'Visualizar e assinar novo contrato'
+            : retificacaoPendente ? 'Visualizar e assinar retificação' : 'Visualizar e assinar contrato';
           actions.append(assinar);
         }
         if (parceriaAceita) {

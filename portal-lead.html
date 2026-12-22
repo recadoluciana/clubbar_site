@@ -1850,10 +1850,11 @@
         const unidadeAtual = (resumo.estabelecimentos || []).find(
           item => item.leadestabelecimento_id === estabelecimentoSelecionadoId,
         );
-        const possuiRetificacaoPendente = (unidadeAtual?.contratos || []).some(
-          item => item.tipoinstrumento === "RETIFICACAO" && ["RASCUNHO", "ENVIADO"].includes(item.status),
+        const possuiDocumentoPendente = (unidadeAtual?.contratos || []).some(
+          item => ["RETIFICACAO", "SUBSTITUICAO"].includes(item.tipoinstrumento) &&
+            ["RASCUNHO", "ENVIADO"].includes(item.status),
         );
-        if (!paginaAtual && unidadeAtual && ["ACEITOU_PARCERIA", "CONVERTIDO"].includes(unidadeAtual.status) && !possuiRetificacaoPendente) {
+        if (!paginaAtual && unidadeAtual && ["ACEITOU_PARCERIA", "CONVERTIDO"].includes(unidadeAtual.status) && !possuiDocumentoPendente) {
           window.location.replace("portal-lead-estabelecimentos.html");
           return;
         }
@@ -1915,17 +1916,20 @@
         elementos.contratoEstabelecimento.replaceChildren();
         const contratos = estabelecimento.contratos || [];
         const contratoOriginalPendente = contratos.find(
-          (item) => item.tipoinstrumento !== "RETIFICACAO" && item.status !== "ACEITO",
+          (item) => item.tipoinstrumento === "ORIGINAL" && ["RASCUNHO", "ENVIADO"].includes(item.status),
         );
         const retificacaoPendente = contratos.find(
           (item) => item.tipoinstrumento === "RETIFICACAO" &&
             ["RASCUNHO", "ENVIADO"].includes(item.status),
         );
-        const contratoOriginalAceito = contratos.find(
-          (item) => item.tipoinstrumento !== "RETIFICACAO" && item.status === "ACEITO",
+        const substituicaoPendente = contratos.find(
+          item => item.tipoinstrumento === "SUBSTITUICAO" && item.status === "ENVIADO",
         );
-        const contrato = retificacaoPendente || contratoOriginalPendente ||
-          contratoOriginalAceito || contratos[0];
+        const contratoIntegralVigente = contratos.find(
+          (item) => item.tipoinstrumento !== "RETIFICACAO" && item.status === "ACEITO" && !item.substituido_por_id,
+        );
+        const documentoPendenteAssinatura = substituicaoPendente || retificacaoPendente || contratoOriginalPendente;
+        const contrato = documentoPendenteAssinatura || contratoIntegralVigente;
         const parceriaAceita =
           estabelecimento.status === "ACEITOU_PARCERIA" ||
           estabelecimento.status === "CONVERTIDO";
@@ -2008,9 +2012,8 @@
             estabelecimento.status === "CONVERTIDO" ||
             botao.dataset.status === estabelecimento.status;
         });
-        const contratoAssinado = Boolean(contratoOriginalAceito);
+        const contratoAssinado = Boolean(contratoIntegralVigente);
         const podeEditarCadastro = Boolean(contratoOriginalPendente) && !contratoAssinado;
-        const documentoPendenteAssinatura = retificacaoPendente || contratoOriginalPendente;
         const podeAssinarDocumento = Boolean(documentoPendenteAssinatura?.conteudocontrato);
         contratoAcaoId = documentoPendenteAssinatura?.leadestabelecimentocontrato_id || null;
         contratoEdicaoId = contratoOriginalPendente?.leadestabelecimentocontrato_id || null;
@@ -2022,9 +2025,10 @@
           ? ""
           : "O documento ainda está sendo preparado para assinatura";
         elementos.btnVisualizarContrato.textContent = "Conferir e editar dados do seu cadastro";
-        elementos.btnAceitarParceria.textContent = retificacaoPendente
-          ? `Visualizar e assinar retificação nº ${retificacaoPendente.nrretificacao}`
-          : "Visualizar e assinar contrato";
+        elementos.btnAceitarParceria.textContent = substituicaoPendente
+          ? "Visualizar e assinar novo contrato"
+          : retificacaoPendente ? `Visualizar e assinar retificação nº ${retificacaoPendente.nrretificacao}`
+            : "Visualizar e assinar contrato";
         const documentosAssinados = contratos.filter(
           item => item.status === "ACEITO" && item.conteudocontrato,
         );
