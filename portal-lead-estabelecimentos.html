@@ -89,12 +89,12 @@
       const contratoAssinado = contratoOriginalAssinado;
       const badges = document.createElement('div');
       badges.className = 'badges';
-      for (const value of [tipoLoja[e.tipo] || e.tipo, contratoAssinado ? 'Contrato assinado' : 'Assinatura de contrato pendente', nomesStatus[e.status] || e.status]) {
+      for (const value of [tipoLoja[e.tipo] || e.tipo, contratoAssinado ? 'Pré-contrato assinado' : 'Assinatura de pré-contrato pendente', nomesStatus[e.status] || e.status]) {
         const badge = document.createElement('span');
         badge.className = 'badge';
         if (value === (nomesStatus[e.status] || e.status)) badge.classList.add('status');
-        if (value === 'Contrato assinado') badge.classList.add('contract-signed');
-        if (value === 'Assinatura de contrato pendente') badge.classList.add('contract-pending');
+        if (value === 'Pré-contrato assinado') badge.classList.add('contract-signed');
+        if (value === 'Assinatura de pré-contrato pendente') badge.classList.add('contract-pending');
         badge.textContent = value;
         badges.append(badge);
       }
@@ -116,8 +116,8 @@
           const assinar = document.createElement('a');
           assinar.className = 'store-action partner-action';
           assinar.href = `aceite-parceria.html?leadestabelecimento_id=${encodeURIComponent(e.leadestabelecimento_id)}&contrato_id=${encodeURIComponent(documentoPendente.leadestabelecimentocontrato_id)}`;
-          assinar.textContent = substituicaoPendente ? 'Visualizar e assinar novo contrato'
-            : retificacaoPendente ? 'Visualizar e assinar retificação' : 'Visualizar e assinar contrato';
+          assinar.textContent = substituicaoPendente ? 'Visualizar e assinar novo pré-contrato'
+            : retificacaoPendente ? 'Visualizar e assinar retificação' : 'Visualizar e assinar pré-contrato';
           actions.append(assinar);
         }
         if (parceriaAceita) {
